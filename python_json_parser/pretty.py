@@ -1,4 +1,5 @@
 """Format parsed JSON values without using the standard JSON library."""
+from .tokens import JsonNumber, JsonObject
 
 
 ESCAPES = {
@@ -29,12 +30,13 @@ def quote_string(value: str) -> str:
 def pretty(value, indent=2, level=0) -> str:
     padding = ' ' * (indent * level)
     child_padding = ' ' * (indent * (level + 1))
-    if isinstance(value, dict):
-        if not value:
+    if isinstance(value, (JsonObject, dict)):
+        pairs = value.pairs if isinstance(value, JsonObject) else value.items()
+        if not pairs:
             return '{}'
         members = [
             child_padding + quote_string(key) + ': ' + pretty(item, indent, level + 1)
-            for key, item in value.items()
+            for key, item in pairs
         ]
         return '{\n' + ',\n'.join(members) + '\n' + padding + '}'
     if isinstance(value, list):
@@ -47,6 +49,8 @@ def pretty(value, indent=2, level=0) -> str:
     # Check for booleans first because Python also treats them as integers.
     if isinstance(value, bool):
         return 'true' if value else 'false'
+    if isinstance(value, JsonNumber):
+        return value.text
     if isinstance(value, (int, float)):
         return str(value)
     if value is None:

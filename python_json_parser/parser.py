@@ -1,4 +1,4 @@
-from .tokens import Token, TokenType
+from .tokens import JsonObject, Token, TokenType
 from .errors import ParserError
 from .lexer import Lexer
 
@@ -24,6 +24,8 @@ def describe_token(token: Token) -> str:
     if token.type == TokenType.STRING:
         escaped = token.value.encode("unicode_escape").decode("ascii").replace('"', '\\"')
         return f'string "{escaped}"'
+    if token.type == TokenType.NUMBER:
+        return token.value.text
     return repr(token.value)
 
 
@@ -75,19 +77,19 @@ class Parser:
 
     def parse_object(self):
         self.expect(TokenType.LBRACE, "'{'")
-        result = {}
+        pairs = []
         if self.peek().type == TokenType.RBRACE:
             self.advance()
-            return result
+            return JsonObject(pairs)
+
         while True:
-            key, value = self.parse_member()
-            # If a key shows up twice, keep the last value.
-            result[key] = value
+            # Keep each entry, even if its key has already appeared.
+            pairs.append(self.parse_member())
             if self.peek().type == TokenType.COMMA:
                 self.advance()
             else:
                 self.expect(TokenType.RBRACE, "',' or '}'")
-                return result
+                return JsonObject(pairs)
 
     def parse_member(self):
         key = self.expect(TokenType.STRING, "a string key").value

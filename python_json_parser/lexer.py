@@ -1,4 +1,4 @@
-from .tokens import Token, TokenType
+from .tokens import Token, TokenType, JsonNumber
 from .errors import LexerError
 
 SINGLE_CHAR = {
@@ -63,22 +63,40 @@ class Lexer:
                 if escape in ESCAPES:
                     chars.append(ESCAPES[escape])
                 elif escape == "u":
-                    hex_digits = ""
-                    for _ in range(4):
-                        digit = self.advance()
-                        if not digit or digit not in "0123456789abcdefABCDEF":
-                            raise LexerError(
-                                "expected 4 hex digits in Unicode escape", line, col
-                            )
-                        hex_digits += digit
-                    # For now, we read each Unicode escape on its own.
-                    chars.append(chr(int(hex_digits, 16)))
+                    chars.append(self.read_unicode_escape(line, col))
                 else:
                     raise LexerError(f"invalid escape sequence {escape!r}", line, col)
             elif ord(ch) < 0x20:
                 raise LexerError("unescaped control character in string", line, col)
             else:
                 chars.append(ch)
+
+    def read_four_hex_digits(self, line, col) -> int:
+        digits = ""
+        for _ in range(4):
+            digit = self.advance()
+            if not digit or digit not in "0123456789abcdefABCDEF":
+                raise LexerError("expected 4 hex digits in Unicode escape", line, col)
+            digits += digit
+        return int(digits, 16)
+
+    def read_unicode_escape(self, line, col) -> str:
+        code = self.read_four_hex_digits(line, col)
+
+        if 0xD800 <= code <= 0xDBFF:
+            # The first half needs a second Unicode escape right after it.
+            if not self.text.startswith("\\u", self.pos):
+                raise LexerError("expected the second half of a Unicode pair", line, col)
+            self.advance()  # Skip the backslash.
+            self.advance()  # Skip the u.
+            low = self.read_four_hex_digits(line, col)
+            if not 0xDC00 <= low <= 0xDFFF:
+                raise LexerError("expected the second half of a Unicode pair", line, col)
+            code = 0x10000 + (code - 0xD800) * 1024 + (low - 0xDC00)
+        elif 0xDC00 <= code <= 0xDFFF:
+            raise LexerError("missing the first half of a Unicode pair", line, col)
+
+        return chr(code)
 
     def lex_number(self, line, col) -> Token:
         start = self.pos
@@ -113,8 +131,7 @@ class Lexer:
                 self.advance()
 
         text = self.text[start:self.pos]
-        value = float(text) if any(ch in text for ch in ".eE") else int(text)
-        return Token(TokenType.NUMBER, value, line, col)
+        return Token(TokenType.NUMBER, JsonNumber(text), line, col)
 
     def tokenize(self) -> list[Token]:
         tokens = []

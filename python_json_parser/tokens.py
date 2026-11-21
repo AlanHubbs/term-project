@@ -16,10 +16,19 @@ class TokenType(Enum):
     NULL = auto()
     EOF = auto()
 
+@dataclass
+class JsonNumber:
+    text: str
+
+
+@dataclass
+class JsonObject:
+    pairs: list[tuple[str, object]]
+
 
 @dataclass
 class Token:
     type: TokenType
-    value: str | int | float | bool | None
+    value: str | JsonNumber | bool | None
     line: int
     column: int
