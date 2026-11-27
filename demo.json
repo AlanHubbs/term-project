@@ -1,0 +1,16 @@
+{
+  "mission": "Avengers training exercise",
+  "location": "Wakanda — training grounds",
+  "status": "briefing",
+  "status": "ready",
+  "energy": 1e400,
+  "teamIcon": "\uD83D\uDEE1\uFE0F",
+  "heroes": [
+    {"name": "Spider-Man", "gear": ["web shooters"], "ready": true},
+    {"name": "Captain Marvel", "gear": [], "ready": true},
+    {"name": "Black Panther", "gear": ["vibranium suit"], "ready": false}
+  ],
+  "backup": {"hero": null, "equipment": {}},
+  "readings": [-0, 1.00, 1E+04, 9007199254740993],
+  "note": "Meet at the hangar.\nCode word: \"assemble\". Map: C:\\Avengers"
+}
