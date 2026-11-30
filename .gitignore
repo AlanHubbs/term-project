@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv-docs/
+docs/_build/
+sml_json_parser/json-parser.*
+.DS_Store
