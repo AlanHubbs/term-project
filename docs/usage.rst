@@ -3,6 +3,9 @@ Usage
 
 Start in the term-project folder.
 
+Use ``--pretty`` to see the formatted JSON, including the mask rows in
+``demo.json``.
+
 Python
 ------
 
@@ -10,7 +13,6 @@ Python
 
    python3 -m python_json_parser demo.json
    python3 -m python_json_parser demo.json --pretty
-   python3 -m python_json_parser demo.json --mask
    python3 -m python_json_parser demo_invalid.json
 
 SML
@@ -22,7 +24,6 @@ SML
    sml < main.sml
    sml @SMLload=json-parser ../demo.json
    sml @SMLload=json-parser ../demo.json --pretty
-   sml @SMLload=json-parser ../demo.json --mask
    sml @SMLload=json-parser ../demo_invalid.json
    cd ..
 
