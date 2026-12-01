@@ -1,3 +1,4 @@
+(* Put quotes around the strings and escape characters like newlines. *)
 fun quoteString text =
     let
         val hex = "0123456789abcdef"
@@ -21,6 +22,7 @@ fun quoteString text =
         "\"" ^ String.translate escape text ^ "\""
     end
 
+(* Add two spaces for each level inside an array or object. *)
 fun pretty value =
     let
         fun spaces level = String.implode (List.tabulate (level * 2, fn _ => #" "))

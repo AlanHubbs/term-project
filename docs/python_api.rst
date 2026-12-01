@@ -9,7 +9,7 @@ Parsing
 .. autofunction:: python_json_parser.parser.parse
 
 .. autoclass:: python_json_parser.parser.Parser
-   :members: parse_json, parse_value
+   :members: parse_json, parse_value, parse_object, parse_array
 
 Lexing
 ------
@@ -17,7 +17,7 @@ Lexing
 .. automodule:: python_json_parser.lexer
 
 .. autoclass:: python_json_parser.lexer.Lexer
-   :members: tokenize
+   :members: tokenize, lex_number, lex_string
 
 Values and tokens
 -----------------
@@ -49,3 +49,8 @@ Errors
 .. autoexception:: python_json_parser.errors.LexerError
 
 .. autoexception:: python_json_parser.errors.ParserError
+
+Running from the terminal
+-------------------------
+
+.. autofunction:: python_json_parser.__main__.main

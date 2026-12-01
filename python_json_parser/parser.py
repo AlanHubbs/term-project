@@ -1,3 +1,5 @@
+"""Check how the tokens fit together and build the JSON value."""
+
 from .tokens import JsonObject, Token, TokenType
 from .errors import ParserError
 from .lexer import Lexer
@@ -30,6 +32,12 @@ def describe_token(token: Token) -> str:
 
 
 class Parser:
+    """Read the token list using one shared position.
+
+    When one method reads a token, the next method can pick up where it
+    left off.
+    """
+
     def __init__(self, tokens: list[Token]):
         self.tokens = tokens
         self.pos = 0
@@ -54,12 +62,13 @@ class Parser:
         return self.advance()
 
     def parse_json(self):
+        """Read the first value and check that only the end marker is left."""
         value = self.parse_value()
-        # A JSON file can only have one value at the top level.
         self.expect(TokenType.EOF, "end of input")
         return value
 
     def parse_value(self):
+        """Look at the next token to decide what kind of value to read."""
         tok = self.peek()
         match tok.type:
             case TokenType.LBRACE:
@@ -76,6 +85,11 @@ class Parser:
                 )
 
     def parse_object(self):
+        """Read the key and value pairs in an object.
+
+        I add each pair to the end of the list as I read it. That keeps
+        both entries in order if a key like status shows up twice.
+        """
         self.expect(TokenType.LBRACE, "'{'")
         pairs = []
         if self.peek().type == TokenType.RBRACE:
@@ -83,7 +97,6 @@ class Parser:
             return JsonObject(pairs)
 
         while True:
-            # Keep each entry, even if its key has already appeared.
             pairs.append(self.parse_member())
             if self.peek().type == TokenType.COMMA:
                 self.advance()
@@ -97,6 +110,7 @@ class Parser:
         return key, self.parse_value()
 
     def parse_array(self):
+        """Read the items until the closing bracket and keep them in order."""
         self.expect(TokenType.LBRACKET, "'['")
         result = []
         if self.peek().type == TokenType.RBRACKET:
@@ -112,6 +126,7 @@ class Parser:
 
 
 def parse(text: str):
+    """Turn the text into tokens first, then read one value from that list."""
     try:
         return Parser(Lexer(text).tokenize()).parse_json()
     except RecursionError:

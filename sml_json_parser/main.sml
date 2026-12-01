@@ -29,6 +29,7 @@ fun showResult (mode, value) =
         Check => (print "valid\n"; OS.Process.success)
       | Pretty => (print (pretty value ^ "\n"); OS.Process.success)
 
+(* Check the file's encoding before passing its text to the parser. *)
 fun runFile (path, mode) =
     let
         val text = readFile path
@@ -50,4 +51,5 @@ fun main (_, args) =
       | [path, "--pretty"] => runFile (path, Pretty)
       | _ => report "Usage: sml @SMLload=json-parser FILE [--pretty]"
 
+(* Save the version we can run from the terminal. *)
 val _ = SMLofNJ.exportFn ("json-parser", main);

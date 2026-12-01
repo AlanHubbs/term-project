@@ -1,4 +1,4 @@
-"""Format parsed JSON values without using the standard JSON library."""
+"""Write the parsed value back out as readable JSON."""
 from .tokens import JsonNumber, JsonObject
 
 
@@ -28,6 +28,12 @@ def quote_string(value: str) -> str:
 
 
 def pretty(value, indent=2, level=0) -> str:
+    """Format the value with spaces and line breaks.
+
+    When I get to an array or object, I format the values inside it one
+    level deeper. Numbers use the text I saved, and object pairs print
+    in the order they were read.
+    """
     padding = ' ' * (indent * level)
     child_padding = ' ' * (indent * (level + 1))
     if isinstance(value, (JsonObject, dict)):

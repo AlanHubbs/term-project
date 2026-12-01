@@ -1,3 +1,5 @@
+"""Break the JSON text into pieces the parser can read."""
+
 from .tokens import Token, TokenType, JsonNumber
 from .errors import LexerError
 
@@ -23,6 +25,8 @@ ESCAPES = {
 
 
 class Lexer:
+    """Keep track of where I am in the text as I read each token."""
+
     def __init__(self, text: str):
         self.text = text
         self.pos = 0
@@ -48,6 +52,11 @@ class Lexer:
         return ch
 
     def lex_string(self, line, col) -> Token:
+        """Read to the closing quote and turn any escapes into characters.
+
+        Some characters, like the shield in the demo, use two Unicode
+        escapes together. The lexer reads them as one character.
+        """
         self.advance()  # Skip the first quote.
         chars = []
         while True:
@@ -99,6 +108,12 @@ class Lexer:
         return chr(code)
 
     def lex_number(self, line, col) -> Token:
+        """Check the number and keep the exact text from the file.
+
+        I save where the number starts and take a slice when I reach the
+        end. That keeps both zeros in ``1.00`` and lets me print ``1e400``
+        as it was written.
+        """
         start = self.pos
         if self.peek() == "-":
             self.advance()
@@ -134,6 +149,11 @@ class Lexer:
         return Token(TokenType.NUMBER, JsonNumber(text), line, col)
 
     def tokenize(self) -> list[Token]:
+        """Read the whole text and return the tokens in order.
+
+        Each token gets its starting line and column. I add an end marker
+        after the last token so the parser knows where the file ends.
+        """
         tokens = []
         while self.pos < len(self.text):
             ch = self.peek()

@@ -1,3 +1,4 @@
+(* Give back either a result or an error with its location. *)
 datatype 'a result =
     Ok of 'a
   | Error of {message : string, line : int, column : int}
@@ -35,6 +36,7 @@ fun lexError (message, line, column) =
 
 fun isDigit ch = #"0" <= ch andalso ch <= #"9"
 
+(* Check the number and put its original text back together. *)
 fun readNumber (chars, line, column) =
     let
         fun readExponent (text, marker :: rest) =
@@ -112,6 +114,7 @@ fun readFourHexDigits chars =
         read (4, 0, chars)
     end
 
+(* Some characters need two escapes, so read both halves together. *)
 fun readUnicode (chars, line, column) =
     let
         fun missingDigits () =
@@ -178,6 +181,7 @@ fun readString (chars, line, column) =
         read (chars, [], 1)
     end
 
+(* Add tokens to the front as we go, then reverse the list once. *)
 fun tokenize text : token list result =
     let
         fun scan ([], line, column, tokens) =

@@ -1,3 +1,4 @@
+(* Use the location of the next token to show where we got stuck. *)
 fun parseError (message, tokens : token list) =
     case tokens of
         {line, column, ...} :: _ =>
@@ -35,6 +36,7 @@ and parseObject tokens =
         {kind = RBrace, ...} :: rest => Ok (JObject [], rest)
       | _ => parseMembers (tokens, [])
 
+(* Add pairs to the front. The closing brace tells us when to reverse them. *)
 and parseMembers (tokens, members) =
     case parseMember tokens of
         Ok (member, {kind = Comma, ...} :: rest) =>
@@ -44,6 +46,7 @@ and parseMembers (tokens, members) =
       | Ok (_, rest) => parseError ("expected ',' or '}'", rest)
       | Error error => Error error
 
+(* An object entry needs a string key, a colon, and a value. *)
 and parseMember tokens =
     case tokens of
         {kind = StringToken key, ...} :: rest =>
@@ -55,6 +58,7 @@ and parseMember tokens =
                | _ => parseError ("expected ':' after the key", rest))
       | _ => parseError ("expected a string key", tokens)
 
+(* Read one value, then check that only the end marker is left. *)
 fun parse text : json_value result =
     case tokenize text of
         Ok tokens =>

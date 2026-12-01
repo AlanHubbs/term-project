@@ -9,6 +9,7 @@ from .pretty import pretty
 
 
 def main() -> None:
+    """Read the file and print either valid or the formatted JSON."""
     arguments = argparse.ArgumentParser(description=__doc__)
     arguments.add_argument('file', metavar='FILE', type=Path)
     arguments.add_argument('--pretty', action='store_true', help='print formatted JSON')
